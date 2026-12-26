@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="description" content="A responsive weather dashboard with current conditions, hourly and 7-day forecasts, and air quality.">
+  <title>Atmos — Weather Dashboard</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Atmos home">
+        <span class="brand-mark" aria-hidden="true">◒</span><span>atmos<span class="brand-dot">.</span></span>
+      </a>
+      <form class="search-wrap" id="search-form" role="search">
+        <span class="search-symbol" aria-hidden="true">⌕</span>
+        <label class="sr-only" for="city-search">Search city</label>
+        <input id="city-search" type="search" placeholder="Search city or postcode..." autocomplete="off">
+        <button class="search-button" type="submit">Search</button>
+        <ul class="suggestions" id="suggestions" role="listbox" aria-label="City suggestions" hidden></ul>
+      </form>
+      <div class="top-actions">
+        <button class="icon-button" id="location-button" type="button" title="Use my location" aria-label="Use my location">◎</button>
+        <button class="icon-button" id="theme-button" type="button" title="Toggle theme" aria-label="Toggle theme">☼</button>
+        <button class="unit-button" id="unit-button" type="button" aria-label="Change temperature unit">°C</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="welcome-row">
+        <div>
+          <p class="eyebrow" id="today-label">WEATHER OVERVIEW</p>
+          <h1 id="city-heading">Loading weather...</h1>
+          <p class="muted" id="updated-label">Connecting to Open-Meteo</p>
+        </div>
+        <button class="favorite-button" id="favorite-button" type="button" aria-pressed="false">☆ <span>Save city</span></button>
+      </section>
+
+      <div class="notice" id="notice" role="status" hidden></div>
+      <div class="loading-bar" id="loading-bar" hidden><span></span></div>
+
+      <section class="dashboard-grid" aria-label="Weather dashboard">
+        <article class="panel current-panel">
+          <div class="panel-heading">
+            <div><p class="eyebrow">CURRENT WEATHER</p><p class="muted small" id="current-date">--</p></div>
+            <span class="condition-pill" id="condition-pill">--</span>
+          </div>
+          <div class="current-main">
+            <div>
+              <div class="temperature" id="current-temp">--°</div>
+              <p class="feels-like" id="feels-like">Feels like --°</p>
+              <h2 id="condition-text">Loading conditions</h2>
+              <p class="muted" id="high-low">H: --° &nbsp; L: --°</p>
+            </div>
+            <div class="weather-art" id="weather-art" aria-hidden="true">☀</div>
+          </div>
+          <div class="current-stats">
+            <div class="stat"><span class="stat-icon">💧</span><span class="stat-label">Humidity</span><strong id="humidity">--%</strong></div>
+            <div class="stat"><span class="stat-icon">↗</span><span class="stat-label">Wind</span><strong id="wind">--</strong></div>
+            <div class="stat"><span class="stat-icon">◉</span><span class="stat-label">Pressure</span><strong id="pressure">-- hPa</strong></div>
+            <div class="stat"><span class="stat-icon">☀</span><span class="stat-label">UV index</span><strong id="uv">--</strong></div>
+          </div>
+        </article>
+
+        <article class="panel sun-panel">
+          <div class="panel-heading"><div><p class="eyebrow">DAYLIGHT</p><h2>Sunrise & sunset</h2></div><span class="panel-icon">☀</span></div>
+          <div class="sun-times">
+            <div><span class="sun-emoji">🌅</span><span class="muted small">SUNRISE</span><strong id="sunrise">--:--</strong></div>
+            <div><span class="sun-emoji">🌇</span><span class="muted small">SUNSET</span><strong id="sunset">--:--</strong></div>
+          </div>
+          <div class="sun-track"><span id="sun-progress"></span></div>
+          <p class="muted small" id="daylight-note">Daylight information</p>
+        </article>
+
+        <article class="panel hourly-panel">
+          <div class="panel-heading"><div><p class="eyebrow">NEXT 24 HOURS</p><h2>Hourly forecast</h2></div><span class="muted small">Temperature</span></div>
+          <div class="hourly-list" id="hourly-list"><p class="muted">Waiting for forecast...</p></div>
+          <div class="chart-wrap"><canvas id="hourly-chart" height="110" aria-label="Hourly temperature chart"></canvas></div>
+        </article>
+
+        <article class="panel weekly-panel">
+          <div class="panel-heading"><div><p class="eyebrow">THE WEEK AHEAD</p><h2>7-day forecast</h2></div><span class="muted small">Daily outlook</span></div>
+          <div id="daily-list" class="daily-list"><p class="muted">Waiting for forecast...</p></div>
+        </article>
+
+        <article class="panel air-panel">
+          <div class="panel-heading"><div><p class="eyebrow">AIR QUALITY</p><h2>Air quality index</h2></div><span class="panel-icon">◌</span></div>
+          <div class="aqi-main"><strong id="aqi-value">--</strong><span><b id="aqi-label">Loading</b><small class="muted" id="aqi-description">European AQI</small></span></div>
+          <div class="aqi-scale"><span></span><span></span><span></span><span></span><span></span></div>
+          <div class="air-details"><span>PM2.5 <b id="pm25">--</b></span><span>PM10 <b id="pm10">--</b></span></div>
+          <p class="muted small">Air-quality data is an estimate from Open-Meteo.</p>
+        </article>
+
+        <article class="panel favourites-panel">
+          <div class="panel-heading"><div><p class="eyebrow">YOUR PLACES</p><h2>Favourite cities</h2></div><span class="panel-icon">☆</span></div>
+          <div id="favourites-list" class="favourites-list"><p class="muted small">Save a city to see it here.</p></div>
+        </article>
+      </section>
+    </main>
+
+    <footer><span>Atmos Weather</span><span>Weather data: Open-Meteo · <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">API attribution</a></span></footer>
+  </div>
+</body>
+</html>
